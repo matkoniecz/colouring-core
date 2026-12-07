@@ -82,6 +82,7 @@ interface ColouringMapProps {
     onMapColourScale: (x: BuildingMapTileset) => void;
     categoryMapDefinitions: CategoryMapDefinition[];
     currentCategory: Category;
+    children?: React.ReactNode;
 }
 
 

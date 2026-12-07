@@ -47,21 +47,10 @@ async function processCurrentLandUseClassificationsScat(
  * for old classification
  */
 async function processCurrentLandUseClassifications(
-    buildingId: number,
-    buildingUpdate: Partial<BuildingAttributes>,
-    t?: ITask<any>
+    buildingUpdate: Partial<BuildingAttributes>
 ): Promise<Partial<BuildingAttributes>> {
-    const currentBuildingData = await getBuildingData(buildingId);
-
     try {
-        const currentLandUseUpdate = await updateLandUse(
-            {
-                landUseGroup: currentBuildingData.current_landuse_group,
-                landUseOrder: currentBuildingData.current_landuse_order
-            }, {
-                landUseGroup: buildingUpdate.current_landuse_group
-            }
-        );
+        const currentLandUseUpdate = await updateLandUse(buildingUpdate.current_landuse_group);
 
         return Object.assign({}, buildingUpdate, {
             current_landuse_group: currentLandUseUpdate.landUseGroup,
@@ -79,21 +68,10 @@ async function processCurrentLandUseClassifications(
  * Process original land use classifications - derive land use order from land use groups
  */
 async function processOriginalLandUseClassifications(
-    buildingId: number,
-    buildingUpdate: Partial<BuildingAttributes>,
-    t?: ITask<any>
+    buildingUpdate: Partial<BuildingAttributes>
 ): Promise<Partial<BuildingAttributes>> {
-    const currentBuildingData = await getBuildingData(buildingId);
-
     try {
-        const currentLandUseUpdate = await updateLandUse(
-            {
-                landUseGroup: currentBuildingData.typology_original_use,
-                landUseOrder: currentBuildingData.typology_original_use_order
-            }, {
-                landUseGroup: buildingUpdate.typology_original_use
-            }
-        );
+        const currentLandUseUpdate = await updateLandUse(buildingUpdate.typology_original_use);
 
         return Object.assign({}, buildingUpdate, {
             typology_original_use: currentLandUseUpdate.landUseGroup,
@@ -145,13 +123,13 @@ async function processDynamicsDemolishedBuildings(
  */
 export async function processBuildingUpdate(buildingId: number, {attributes, userAttributes}: BuildingUpdate, t?: ITask<any>): Promise<BuildingUpdate> {
     if(hasAnyOwnProperty(attributes, ['current_landuse_group'])) {
-        attributes = await processCurrentLandUseClassifications(buildingId, attributes, t);
+        attributes = await processCurrentLandUseClassifications(attributes);
     }
     if(hasAnyOwnProperty(attributes, ['current_landuse_group_scat'])) {
         attributes = await processCurrentLandUseClassificationsScat(buildingId, attributes, t);
     }
     if(hasAnyOwnProperty(attributes, ['typology_original_use'])) {
-        attributes = await processOriginalLandUseClassifications(buildingId, attributes, t);
+        attributes = await processOriginalLandUseClassifications(attributes);
     }
     if(hasAnyOwnProperty(attributes, ['demolished_buildings', 'dynamics_has_demolished_buildings'])) {
         attributes = await processDynamicsDemolishedBuildings(buildingId, attributes, t);
