@@ -1094,7 +1094,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'landuse',
             legend: {
-                title: 'Land Use',
+                title: 'Flächennutzung',
                 elements: [
                     { color: '#e5050d', text: 'Mixed Use' },
                     { subtitle: 'Single use:'},
