@@ -224,10 +224,12 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        /* Hidden in Colouring Dresden: construction_structural_system (core) duplicates Dresden's construction_system_type,
+        shown as 'Hauptkonstruktion' in this category. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'construction_structural_system',
             legend: {
-                title: 'Structural system',
+                title: 'Tragwerk',
                 elements: [
                     { color: '#b5a859', text: 'Solid masonry walls supporting the roof' },
                     { color: '#ffffe3', text: 'A lateral load resisting structure (e.g. concrete or wooden frame)' },
@@ -235,10 +237,11 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'construction_foundation',
             legend: {
-                title: 'Foundations',
+                title: 'Gründung',
                 elements: [
                     { color: '#b5a859', text: 'Shallow foundations with no lateral support' },
                     { color: '#ffffe3', text: 'Shallow foundations with lateral support' },
@@ -248,10 +251,12 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        /* Hidden in Colouring Dresden: construction_roof_shape (core) duplicates Dresden's size_roof_shape,
+        shown as 'Dachform' in Category.TypologySize. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'construction_roof_shape',
             legend: {
-                title: 'Roof shape',
+                title: 'Dachform',
                 elements: [
                     { color: '#b5a859', text: 'Flat' },
                     { color: '#ffffe3', text: 'Pitched with gable ends' },
@@ -266,6 +271,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'construction_roof_covering',
             legend: {
@@ -285,7 +291,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'construction_material_window_frame',
             legend: {
-                title: 'Window frame material',
+                title: 'Fensterrahmenmaterial',
                 elements: [
                     { color: '#b5a859', text: 'Wood' },
                     { color: '#8fc3a0', text: 'Metal' },
@@ -298,7 +304,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'team',
             legend: {
-                title: 'Team',
+                title: 'Planungs- und Baubeteiligte',
                 description: '% data collected',
                 elements: [
                     { color: '#994d00', text: '≥80%' },
@@ -312,7 +318,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'designer_awards',
             legend: {
-                title: 'Awards',
+                title: 'Auszeichnungen',
                 description: 'Has the building won any awards?',
                 elements: [
                     {color: '#f7ec25', text: 'Yes'},
@@ -322,7 +328,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'team_known_designer',
             legend: {
-                title: 'Known designer',
+                title: 'Bekannte Entwurfsverantwortliche',
                 description: 'Buildings with a known architect/designer',
                 elements: [
                     {color: '#6bb1e3', text: 'Yes'},
@@ -843,6 +849,8 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             }
         },
+        /* Hidden in Colouring Dresden: original_landuse (core, typology_original_use) duplicates Dresden's use_building_origin,
+        shown as 'Originale Gebäudehauptnutzung' in Category.LandUse. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'original_landuse',
             legend: {
@@ -866,6 +874,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'size_total_floors',
             legend: {
@@ -1080,7 +1089,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'landuse',
             legend: {
-                title: 'Land Use',
+                title: 'Flächennutzung',
                 elements: [
                     { color: '#e5050d', text: 'Mixed Use' },
                     { subtitle: 'Single use:'},

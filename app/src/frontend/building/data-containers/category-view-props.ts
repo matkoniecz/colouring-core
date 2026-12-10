@@ -15,7 +15,8 @@ interface CategoryViewProps {
     edited: boolean;
     copy: CopyProps;
     onChange: (key: string, value: any) => void;
-    onVerify: (slug: string, verify: boolean, x: number, y: number) => void;
+    /** slug may be a list of attributes, verified together in a single request */
+    onVerify: (slug: string | string[], verify: boolean, x: number, y: number) => void;
 
     /* Special handler for adding and immediately saving a new item of an array-like attribute */
     onSaveAdd: (slug: string, newItem: any) => void;

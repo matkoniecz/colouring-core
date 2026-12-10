@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 
 import '../../../map/map-button.css';
 import './age.css';
@@ -17,7 +17,7 @@ import DataEntry from '../../data-components/data-entry';
 import InfoBox from '../../../components/info-box';
 import { UsersIcon } from '../../../components/icons';
 
-import { CategoryViewProps } from '../category-view-props';
+import { CategoryViewProps, CopyProps } from '../category-view-props';
 import { LogicalDataEntry } from '../../data-components/logical-data-entry/logical-data-entry';
 import { useDisplayPreferences } from '../../../displayPreferences-context';
 
@@ -105,8 +105,10 @@ function isPresent(value: number | null | undefined): boolean {
 function getDisplayedAgeRange(building): AgeRange {
     if (isPresent(building.date_year) || isPresent(building.date_lower) || isPresent(building.date_upper)) {
         return {
-            lower: isPresent(building.date_lower) ? building.date_lower : (building.date_year ?? null),
-            upper: isPresent(building.date_upper) ? building.date_upper : (building.date_year ?? null),
+            // date_year only as fallback for legacy data without any range end,
+            // otherwise an end cleared by user would show date_year (derived from the other end)
+            lower: isPresent(building.date_lower) ? building.date_lower : (isPresent(building.date_upper) ? null : (building.date_year ?? null)),
+            upper: isPresent(building.date_upper) ? building.date_upper : (isPresent(building.date_lower) ? null : (building.date_year ?? null)),
             fallbackSourceName: null,
         };
     }
@@ -156,7 +158,17 @@ const AgeView: React.FunctionComponent<CategoryViewProps> = (props) => {
 
     const { historicData, historicDataSwitchOnClick, darkLightTheme } = useDisplayPreferences();
 
-    const displayedAgeRange = getDisplayedAgeRange(props.building);
+    /**
+     * Set once user edits construction year in this view, reset when edits are saved or discarded.
+     * While editing, fields show only what user entered, without data blended in from other sources
+     * (otherwise clearing a field would make value from other source reappear).
+     */
+    const [ageEditedLocally, setAgeEditedLocally] = useState(false);
+
+    const displayedAgeRange: AgeRange = (ageEditedLocally && props.edited) ?
+        {lower: props.building.date_lower ?? null, upper: props.building.date_upper ?? null, fallbackSourceName: null}
+        :
+        getDisplayedAgeRange(props.building);
 
     /**
      * Crowdsourced age is entered as range. Editing one end stores both ends
@@ -166,6 +178,7 @@ const AgeView: React.FunctionComponent<CategoryViewProps> = (props) => {
     const handleAgeRangeChange = (key: string, value: any) => {
         let lower = displayedAgeRange.lower;
         let upper = displayedAgeRange.upper;
+        setAgeEditedLocally(true);
         if (key === 'date_lower') {
             lower = value;
         } else if (key === 'date_upper') {
@@ -178,6 +191,78 @@ const AgeView: React.FunctionComponent<CategoryViewProps> = (props) => {
         props.onChange('date_upper', upper);
         props.onChange('date_year', averageYear(lower, upper));
     };
+
+    /**
+     * Exact construction year is stored using the same data model as range:
+     * both ends set to the same value
+     */
+    const handleExactYearChange = (key: string, value: any) => {
+        setAgeEditedLocally(true);
+        props.onChange('date_lower', value);
+        props.onChange('date_upper', value);
+        props.onChange('date_year', value);
+    };
+
+    /**
+     * Exact year is taken only from crowdsourced data (never from other sources, which are estimates)
+     * and only when both ends are equal, otherwise field is empty
+     */
+    const exactYear = (isPresent(props.building.date_lower) && props.building.date_lower === props.building.date_upper) ? props.building.date_lower : null;
+
+    const exactYearSlugs = ['date_lower', 'date_upper'];
+
+    const exactYearUserVerified = props.user_verified.hasOwnProperty("date_lower") && props.user_verified.hasOwnProperty("date_upper");
+
+    /**
+     * Verifying exact year verifies both ends of the range, in a single request.
+     * Ends already in requested state are skipped, as verifying again is rejected by server.
+     */
+    const handleExactYearVerify = (slug: string, verify: boolean, x: number, y: number) => {
+        const slugsToChange: string[] = [];
+        for (const exactYearSlug of exactYearSlugs) {
+            if (props.user_verified.hasOwnProperty(exactYearSlug) !== verify) {
+                slugsToChange.push(exactYearSlug);
+            }
+        }
+        if (slugsToChange.length > 0) {
+            props.onVerify(slugsToChange, verify, x, y);
+        }
+    };
+
+    /** exact year is stored in several fields, so copying it copies all of them */
+    const exactYearCopiedSlugs = ['date_lower', 'date_upper', 'date_year'];
+    const isExactYearCopied = (): boolean => {
+        for (const copiedSlug of exactYearCopiedSlugs) {
+            if (!props.copy.copyingKey(copiedSlug)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    const exactYearCopy: CopyProps | undefined = (props.copy === undefined) ? undefined : {
+        copying: props.copy.copying,
+        toggleCopying: props.copy.toggleCopying,
+        copyingKey: (key: string) => isExactYearCopied(),
+        toggleCopyAttribute: (key: string) => {
+            const copyTarget = !isExactYearCopied();
+            for (const copiedSlug of exactYearCopiedSlugs) {
+                if (Boolean(props.copy.copyingKey(copiedSlug)) !== copyTarget) {
+                    props.copy.toggleCopyAttribute(copiedSlug);
+                }
+            }
+        },
+    };
+
+    const initialConstructionYearMode = (): 'range' | 'exact' => (exactYear !== null) ? 'exact' : 'range';
+    const [constructionYearMode, setConstructionYearMode] = useState<'range' | 'exact'>(initialConstructionYearMode);
+    // when there are no unsaved edits (other building selected, data saved or edits discarded)
+    // pick mode matching stored data and show data blended from all sources again
+    useEffect(() => {
+        if (!props.edited) {
+            setConstructionYearMode(initialConstructionYearMode());
+            setAgeEditedLocally(false);
+        }
+    }, [props.building.building_id, props.building.revision_id, props.edited]);
 
 /*     if (props.building.date_source == "Expert knowledge of building" ||
         props.building.date_source == "Expert estimate from image" ||
@@ -197,50 +282,104 @@ const AgeView: React.FunctionComponent<CategoryViewProps> = (props) => {
                         <div>Grenzen Sie den Bauzeitraum ein, korrigieren oder bestätigen Sie die Angabe.</div>
                     </div>
                 </div>
-                <NumericDataEntry
-                    title={dataFields.date_lower.title}
-                    slug="date_lower"
-                    value={displayedAgeRange.lower}
-                    mode={props.mode}
-                    copy={props.copy}
-                    onChange={handleAgeRangeChange}
-                    step={1}
-                    min={1}
-                    max={currentYear}
-                    tooltip={dataFields.date_lower.tooltip}
-                    />
-                <Verification
-                    slug="date_lower"
-                    allow_verify={props.user !== undefined && props.building.date_lower !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("date_lower")}
-                    user_verified_as={props.user_verified.date_lower}
-                    verified_count={props.building.verified.date_lower}
-                    />
-                <NumericDataEntry
-                    title={dataFields.date_upper.title}
-                    slug="date_upper"
-                    value={displayedAgeRange.upper}
-                    mode={props.mode}
-                    copy={props.copy}
-                    onChange={handleAgeRangeChange}
-                    step={1}
-                    min={1}
-                    max={currentYear}
-                    tooltip={dataFields.date_upper.tooltip}
-                    />
-                <Verification
-                    slug="date_upper"
-                    allow_verify={props.user !== undefined && props.building.date_upper !== null && !props.edited}
-                    onVerify={props.onVerify}
-                    user_verified={props.user_verified.hasOwnProperty("date_upper")}
-                    user_verified_as={props.user_verified.date_upper}
-                    verified_count={props.building.verified.date_upper}
-                    />
+                <div className="construction-year-mode-switch">
+                    <label className="construction-year-mode-option">
+                        <input
+                            type="radio"
+                            name="construction-year-mode"
+                            checked={constructionYearMode === 'range'}
+                            onChange={() => setConstructionYearMode('range')}
+                            />
+                        Ungefähres Baujahr
+                    </label>
+                    <label className="construction-year-mode-option">
+                        <input
+                            type="radio"
+                            name="construction-year-mode"
+                            checked={constructionYearMode === 'exact'}
+                            onChange={() => setConstructionYearMode('exact')}
+                            />
+                        Genaues Baujahr
+                    </label>
+                </div>
+                {(constructionYearMode === 'exact') ?
+                    <Fragment>
+                        <NumericDataEntry
+                            title="Baujahr"
+                            slug="date_exact"
+                            value={exactYear}
+                            mode={props.mode}
+                            copy={exactYearCopy}
+                            onChange={handleExactYearChange}
+                            step={1}
+                            min={1}
+                            max={currentYear}
+                            placeholder="z. B. 1895"
+                            tooltip="Das Jahr, in dem das Gebäude fertiggestellt worden ist (Fertigstellung)."
+                            />
+                        <Verification
+                            slug="date_exact"
+                            allow_verify={props.user !== undefined && exactYear !== null && !props.edited}
+                            onVerify={handleExactYearVerify}
+                            user_verified={exactYearUserVerified}
+                            user_verified_as={props.user_verified.date_lower}
+                            verified_count={Math.min(props.building.verified.date_lower ?? 0, props.building.verified.date_upper ?? 0)}
+                            />
+                    </Fragment>
+                    :
+                    <Fragment>
+                        <div className="construction-year-range-row">
+                            <div className="construction-year-range-column">
+                                <NumericDataEntry
+                                    title={dataFields.date_lower.title}
+                                    slug="date_lower"
+                                    value={displayedAgeRange.lower}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    onChange={handleAgeRangeChange}
+                                    step={1}
+                                    min={1}
+                                    max={currentYear}
+                                    tooltip={dataFields.date_lower.tooltip}
+                                    />
+                                <Verification
+                                    slug="date_lower"
+                                    allow_verify={props.user !== undefined && props.building.date_lower !== null && !props.edited}
+                                    onVerify={props.onVerify}
+                                    user_verified={props.user_verified.hasOwnProperty("date_lower")}
+                                    user_verified_as={props.user_verified.date_lower}
+                                    verified_count={props.building.verified.date_lower}
+                                    />
+                            </div>
+                            <div className="construction-year-range-column">
+                                <NumericDataEntry
+                                    title={dataFields.date_upper.title}
+                                    slug="date_upper"
+                                    value={displayedAgeRange.upper}
+                                    mode={props.mode}
+                                    copy={props.copy}
+                                    onChange={handleAgeRangeChange}
+                                    step={1}
+                                    min={1}
+                                    max={currentYear}
+                                    tooltip={dataFields.date_upper.tooltip}
+                                    />
+                                <Verification
+                                    slug="date_upper"
+                                    allow_verify={props.user !== undefined && props.building.date_upper !== null && !props.edited}
+                                    onVerify={props.onVerify}
+                                    user_verified={props.user_verified.hasOwnProperty("date_upper")}
+                                    user_verified_as={props.user_verified.date_upper}
+                                    verified_count={props.building.verified.date_upper}
+                                    />
+                            </div>
+                        </div>
+                    </Fragment>
+                }
             </div>
             {(displayedAgeRange.fallbackSourceName !== null) ?
                 <p>
-                    Noch keine Angabe der Nutzer:innen, angezeigt wird: {displayedAgeRange.fallbackSourceName}
+                    Noch keine Angabe aus der Community. Angezeigt wird: {displayedAgeRange.fallbackSourceName}
                 </p>
                 :
                 <></>

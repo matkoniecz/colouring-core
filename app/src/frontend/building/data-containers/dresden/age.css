@@ -39,3 +39,29 @@
     font-weight: bold;
     font-size: 1.15rem;
 }
+
+.construction-year-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.construction-year-mode-option {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0;
+    cursor: pointer;
+}
+
+/* earliest and latest possible construction year next to each other */
+.construction-year-range-row {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.construction-year-range-column {
+    flex: 1 1 0;
+    min-width: 0;
+}

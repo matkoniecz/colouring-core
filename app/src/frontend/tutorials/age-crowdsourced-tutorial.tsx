@@ -34,22 +34,27 @@ export const AgeCrowdsourcedTutorial: React.FC<AgeCrowdsourcedTutorialProps> = (
                     </div>
                     <div className="modal-body">
                         <p>
-                            <strong>Colouring Dresden</strong> ist eine offene Wissensplattform, auf der Gebäudedaten
-                            gemeinsam mit Bürgerinnen und Bürgern gesammelt, dargestellt und verbessert werden.
+                            <strong>Colouring Dresden</strong> ist eine offene Plattform, auf der Gebäudedaten
+                            gemeinsam mit dem Wissen von Bürgerinnen und Bürgern gesammelt, dargestellt und verbessert werden.
                         </p>
                         <p>
-                            Sie wurden vom Digitalen Zwilling zu einem Gebäude weitergeleitet, dessen Baujahr
+                            Sie wurden vom 3D-Starkregenportal zu einem Gebäude weitergeleitet, dessen Baujahr
                             möglicherweise ungenau oder fehlerhaft ist.
                         </p>
                         <p><strong>Helfen Sie uns, das Baujahr zu verbessern!</strong></p>
                         <ol>
                             <li><strong>Prüfen</strong>: Schauen Sie sich den angegebenen Bauzeitraum in der linken Seitenleiste an.</li>
-                            <li><strong>Bestätigen</strong>: Ist die Angabe richtig, bestätigen Sie diese.</li>
+                            <li><strong>Bestätigen</strong>: Ist die Angabe richtig, bestätigen Sie diese über die Schaltfläche „Bestätigen“.</li>
                             <li><strong>Verbessern</strong>: Grenzen Sie den Zeitraum weiter ein oder korrigieren Sie ihn und speichern Sie Ihre Angabe.</li>
                         </ol>
                         <p>
                             Auch wenn Sie das genaue Baujahr nicht kennen, hilft uns ein genauerer Zeitraum.
                         </p>
+                        <img
+                            className="tutorial-image"
+                            src="/images/age-crowdsourced-tutorial.png"
+                            alt="Baujahr prüfen und verbessern: In der linken Seitenleiste finden Sie die Angabe zum Baujahr und können sie prüfen und ggf. verbessern."
+                        />
                         <p>
                             <strong>Zum Mitmachen ist eine Registrierung bzw. Anmeldung erforderlich.</strong> Ohne
                             Anmeldung können Sie die Daten nur ansehen.
