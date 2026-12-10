@@ -224,6 +224,8 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        /* Hidden in Colouring Dresden: construction_structural_system (core) duplicates Dresden's construction_system_type,
+        shown as 'Hauptkonstruktion' in this category. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'construction_structural_system',
             legend: {
@@ -235,6 +237,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'construction_foundation',
             legend: {
@@ -248,6 +251,8 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        /* Hidden in Colouring Dresden: construction_roof_shape (core) duplicates Dresden's size_roof_shape,
+        shown as 'Dachform' in Category.TypologySize. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'construction_roof_shape',
             legend: {
@@ -266,6 +271,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'construction_roof_covering',
             legend: {
@@ -857,6 +863,8 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             }
         },
+        /* Hidden in Colouring Dresden: original_landuse (core, typology_original_use) duplicates Dresden's use_building_origin,
+        shown as 'Originale Gebäudehauptnutzung' in Category.LandUse. Core column cannot be edited in the Dresden UI, so the layer is empty.
         {
             mapStyle: 'original_landuse',
             legend: {
@@ -880,6 +888,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
                 ]
             },
         },
+        */
         {
             mapStyle: 'size_total_floors',
             legend: {
