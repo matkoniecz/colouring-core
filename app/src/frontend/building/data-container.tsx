@@ -174,14 +174,17 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
          * @param {string} key
          */
         toggleCopyAttribute(key: string) {
-            const keys = {...this.state.keys_to_copy};
-            if(this.state.keys_to_copy[key]){
-                delete keys[key];
-            } else {
-                keys[key] = true;
-            }
-            this.setState({
-                keys_to_copy: keys
+            // functional update, so that several keys toggled in one event handler are all kept
+            this.setState((prevState: any) => {
+                const keys = {...prevState.keys_to_copy};
+                if(prevState.keys_to_copy[key]){
+                    delete keys[key];
+                } else {
+                    keys[key] = true;
+                }
+                return {
+                    keys_to_copy: keys
+                };
             });
         }
 
@@ -333,12 +336,18 @@ const withCopyEdit: (wc: React.ComponentType<CategoryViewProps>) => DataContaine
             this.doSubmit(edits);
         }
 
-        async handleVerify(slug: string, verify: boolean, x: number, y: number) {
+        /**
+         * @param slug attribute to verify, or list of them to verify in a single request
+         */
+        async handleVerify(slug: string | string[], verify: boolean, x: number, y: number) {
+            const slugs = Array.isArray(slug) ? slug : [slug];
             const verifyPatch = {};
-            if (verify) {
-                verifyPatch[slug] = this.props.building[slug];
-            } else {
-                verifyPatch[slug] = null;
+            for (const verifiedSlug of slugs) {
+                if (verify) {
+                    verifyPatch[verifiedSlug] = this.props.building[verifiedSlug];
+                } else {
+                    verifyPatch[verifiedSlug] = null;
+                }
             }
 
             try {
