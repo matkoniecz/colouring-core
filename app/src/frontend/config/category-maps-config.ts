@@ -227,7 +227,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'construction_structural_system',
             legend: {
-                title: 'Structural system',
+                title: 'Tragwerk',
                 elements: [
                     { color: '#b5a859', text: 'Solid masonry walls supporting the roof' },
                     { color: '#ffffe3', text: 'A lateral load resisting structure (e.g. concrete or wooden frame)' },
@@ -238,7 +238,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'construction_foundation',
             legend: {
-                title: 'Foundations',
+                title: 'Gründung',
                 elements: [
                     { color: '#b5a859', text: 'Shallow foundations with no lateral support' },
                     { color: '#ffffe3', text: 'Shallow foundations with lateral support' },
@@ -251,7 +251,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'construction_roof_shape',
             legend: {
-                title: 'Roof shape',
+                title: 'Dachform',
                 elements: [
                     { color: '#b5a859', text: 'Flat' },
                     { color: '#ffffe3', text: 'Pitched with gable ends' },
@@ -285,7 +285,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'construction_material_window_frame',
             legend: {
-                title: 'Window frame material',
+                title: 'Fensterrahmenmaterial',
                 elements: [
                     { color: '#b5a859', text: 'Wood' },
                     { color: '#8fc3a0', text: 'Metal' },
@@ -298,7 +298,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'team',
             legend: {
-                title: 'Team',
+                title: 'Planungs- und Baubeteiligte',
                 description: '% data collected',
                 elements: [
                     { color: '#994d00', text: '≥80%' },
@@ -312,7 +312,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'designer_awards',
             legend: {
-                title: 'Awards',
+                title: 'Auszeichnungen',
                 description: 'Has the building won any awards?',
                 elements: [
                     {color: '#f7ec25', text: 'Yes'},
@@ -322,7 +322,7 @@ export const categoryMapsConfig: {[key in Category]: CategoryMapDefinition[]} = 
         {
             mapStyle: 'team_known_designer',
             legend: {
-                title: 'Known designer',
+                title: 'Bekannte Entwurfsverantwortliche',
                 description: 'Buildings with a known architect/designer',
                 elements: [
                     {color: '#6bb1e3', text: 'Yes'},
