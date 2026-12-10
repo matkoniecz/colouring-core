@@ -240,7 +240,7 @@ const AgeView: React.FunctionComponent<CategoryViewProps> = (props) => {
             </div>
             {(displayedAgeRange.fallbackSourceName !== null) ?
                 <p>
-                    Noch keine Angabe der Nutzer:innen, angezeigt wird: {displayedAgeRange.fallbackSourceName}
+                    Noch keine Angabe aus der Community. Angezeigt wird: {displayedAgeRange.fallbackSourceName}
                 </p>
                 :
                 <></>
